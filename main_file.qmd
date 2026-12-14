@@ -1,8 +1,8 @@
 ---
-title: "FP26: Fundamentals of Programming for Digital Health"
-subtitle: "Project setup: git, GitHub and Quarto"
+title: "Pancreatitis reports with GLP-1 receptor agonists"
+subtitle: "A disproportionality analysis of the FDA Adverse Event Reporting System"
 author: "AmunRaPtah"
-date: 2026-10-26
+date: last-modified
 format:
   html:
     toc: true
@@ -10,73 +10,59 @@ format:
     code-fold: true
 ---
 
-## What this project is
+## Question
 
-This repository is the FP26 course project for *Fundamentals of Programming for
-Digital Health* (HPI, WS 2026/27). It follows the workflow described on the
-course pages: a well-named GitHub repository, a reproducible folder structure,
-and a Quarto document that reads its data through helper functions kept in
-`functions.py`.
+GLP-1 receptor agonists such as semaglutide (Ozempic, Wegovy) and
+tirzepatide (Mounjaro, Zepbound) are now among the most prescribed drugs in
+the world, for type 2 diabetes and for weight loss.
+Acute pancreatitis is listed as a warning on their labels,
+but whether the drugs cause it is still debated.
 
-Everything shown here is generated from the code in this repository by running
-`quarto render`.
+This project asks:
 
-## Repository layout
+> Is pancreatitis reported more often with GLP-1 receptor agonists than with
+> other drugs in the FDA's adverse event database?
 
-| Path                  | Purpose                                            |
-|-----------------------|----------------------------------------------------|
-| `main_file.qmd`       | this Quarto document                               |
-| `functions.py`        | data handling and plotting helpers                 |
-| `data/data_small.csv` | small derived data set, tracked by git             |
-| `raw_data_large/`     | large raw data, kept local and listed in `.gitignore` |
-| `figures/`            | figures written by the document                    |
+The answer is a *signal*, not proof of cause (see [Limitations](#limitations)).
 
-## The data
+## Data
 
-The small table holds heart rate and systolic blood pressure for three
-synthetic patients, recorded every four hours over twelve hours.
+The data come from the
+[FDA Adverse Event Reporting System (FAERS)](https://open.fda.gov/apis/drug/event/),
+queried through the openFDA API.
+FAERS collects spontaneous reports of suspected side effects from patients,
+health professionals and manufacturers.
+The snapshot used here was last updated by the FDA on 2026-10-28.
 
-```{python}
-#| label: setup
-from pathlib import Path
+`fetch_data.py` asks the API only for *counts* of reports,
+for example "reports that list semaglutide and pancreatitis",
+and stores each answer unchanged in `raw_data_large/` (local only).
 
-from functions import by_patient, plot_heart_rate, read_vitals, summarize
+## Design decisions
 
-Path("figures").mkdir(exist_ok=True)
+| Decision | Choice | Reason |
+|---|---|---|
+| Drug field | FAERS active substance name | openFDA's harmonised name files all semaglutide under "oral semaglutide" and has no entry for tirzepatide |
+| Drug names | salt forms included, combination products excluded | sitagliptin is mostly reported as *sitagliptin phosphate*; combinations would mix two drug classes |
+| Outcome | MedDRA terms *pancreatitis* or *pancreatitis acute* | the two terms reporters use for the event, counted once per report |
+| GLP-1 drugs | semaglutide, tirzepatide, liraglutide, dulaglutide | the four most reported in FAERS |
+| Comparator | empagliflozin, dapagliflozin (SGLT2 inhibitors) | same patients (type 2 diabetes), no known link to pancreatitis |
+| Positive control | sitagliptin (DPP-4 inhibitor) | pancreatitis is an established label warning, so the method should flag it |
 
-rows = read_vitals("data/data_small.csv")
-print(f"{len(rows)} measurements from {len(by_patient(rows))} patients")
-```
+## Method
 
-## Summary per patient
+For each drug, reports are sorted into a 2×2 table:
 
-For each patient, the mean heart rate and its range over the recording:
+|               | pancreatitis | other events |
+|---------------|:---:|:---:|
+| drug          | a | b |
+| all other drugs | c | d |
 
-```{python}
-for patient, patient_rows in sorted(by_patient(rows).items()):
-    stats = summarize([r["heart_rate"] for r in patient_rows])
-    print(
-        f"{patient}: n={stats['n']}, mean={stats['mean']:.1f} bpm, "
-        f"range {stats['min']:.0f}–{stats['max']:.0f} bpm"
-    )
-```
+The **reporting odds ratio** is $\mathrm{ROR} = \frac{a/b}{c/d}$,
+with a 95% confidence interval from the standard error of its logarithm,
+$\sqrt{1/a + 1/b + 1/c + 1/d}$.
+A signal is usually declared when the lower bound of the interval is above 1.
 
-## Heart rate over time
+## Limitations
 
-```{python}
-#| label: fig-heart-rate
-#| fig-cap: "Heart rate over the first twelve hours of the recording."
-
-figure = plot_heart_rate(rows, "figures/heart_rate.png")
-figure
-```
-
-## Reproducing this document
-
-From the repository root:
-
-```bash
-quarto render
-```
-
-This requires Quarto and Python 3 with `matplotlib` installed.
+To be written.
