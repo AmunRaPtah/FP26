@@ -1,0 +1,9 @@
+drug,drug_class,reports,pancreatitis
+semaglutide,GLP-1 RA,111027,2201
+tirzepatide,GLP-1 RA,181060,1815
+liraglutide,GLP-1 RA,36730,1927
+dulaglutide,GLP-1 RA,89477,1874
+empagliflozin,SGLT2 inhibitor,69793,818
+dapagliflozin,SGLT2 inhibitor,67608,680
+sitagliptin,DPP-4 inhibitor,57131,1499
+all_faers,all,21054159,74980
