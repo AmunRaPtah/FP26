@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="AmunRaPtah">
-<meta name="dcterms.date" content="2026-12-14">
+<meta name="dcterms.date" content="2026-12-20">
 
 <title>Pancreatitis reports with GLP-1 receptor agonists</title>
 <style>
@@ -2320,6 +2320,7 @@ window.Quarto = {
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
   <li><a href="#design-decisions" id="toc-design-decisions" class="nav-link" data-scroll-target="#design-decisions">Design decisions</a></li>
   <li><a href="#method" id="toc-method" class="nav-link" data-scroll-target="#method">Method</a></li>
+  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">Code</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   </ul>
 </nav>
@@ -2346,7 +2347,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 14, 2026</p>
+      <p class="date">December 20, 2026</p>
     </div>
   </div>
   
@@ -2446,6 +2447,10 @@ window.Quarto = {
 </tbody>
 </table>
 <p>The <strong>reporting odds ratio</strong> is <span class="math inline">\(\mathrm{ROR} = \frac{a/b}{c/d}\)</span>, with a 95% confidence interval from the standard error of its logarithm, <span class="math inline">\(\sqrt{1/a + 1/b + 1/c + 1/d}\)</span>. A signal is usually declared when the lower bound of the interval is above 1.</p>
+</section>
+<section id="code" class="level2">
+<h2 class="anchored" data-anchor-id="code">Code</h2>
+<p>The analysis runs in three steps, one file each: <code>fetch_data.py</code> downloads, <code>reduce_data_size.py</code> shrinks the data to two small tables in <code>raw_data_small/</code>, and <code>functions.py</code> does the maths, checked by <code>test_functions.py</code>. <code>CODE_GUIDE.md</code> explains every file line by line.</p>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>

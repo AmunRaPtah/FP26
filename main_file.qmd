@@ -63,6 +63,14 @@ with a 95% confidence interval from the standard error of its logarithm,
 $\sqrt{1/a + 1/b + 1/c + 1/d}$.
 A signal is usually declared when the lower bound of the interval is above 1.
 
+## Code
+
+The analysis runs in three steps, one file each:
+`fetch_data.py` downloads, `reduce_data_size.py` shrinks the data to two
+small tables in `raw_data_small/`, and `functions.py` does the maths,
+checked by `test_functions.py`.
+`CODE_GUIDE.md` explains every file line by line.
+
 ## Limitations
 
 To be written.
